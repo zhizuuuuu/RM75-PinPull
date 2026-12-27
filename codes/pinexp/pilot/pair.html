@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单人复看 · 对齐手机和相机</title><link rel="stylesheet" href="/pair.css">
+<main><header><span id="identity">正在读取试次</span><h1>在两边找到同一瞬间</h1>
+<p>先找两边都看得清的事件，例如夹爪刚闭合。分别拖动进度条，用前后帧微调。确认两边对应同一事件后再记一组。点击画面放大。</p></header>
+<div id="pair"></div>
+<template id="screen"><article><h2></h2>
+<button class="picture" title="放大当前画面"><img alt="读取中"></button>
+<input type="range" min="0" value="0" aria-label="选择视频帧">
+<div class="tools"><button class="prev">前一帧</button><label>帧 <input type="number" min="0" value="0"></label><button class="next">后一帧</button></div>
+<output></output></article></template>
+<section><div class="tools"><b>按时间顺序选择</b><button id="add" disabled>记下这一组</button><button id="back" disabled>撤回上一组</button><button id="save" disabled>保存对时表</button></div>
+<p>建议在开头、中间、结尾各找一组。只有两组时无法检查中途误差。找不到两个共同事件就保留未对齐状态。手机时间取自原片，参考相机时间以首帧为零点显示。</p>
+<ol id="pairs"></ol><p id="message" role="status"></p></section>
+<footer>仅本机复看　·　保存时新建版本　·　不会给物理结果打分或发送动作</footer></main>
+<dialog><form method="dialog"><button>关闭大图</button></form><img alt="当前帧放大"></dialog>
+<script src="/pair.js"></script></html>

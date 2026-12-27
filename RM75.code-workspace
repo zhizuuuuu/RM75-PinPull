@@ -1,0 +1,27 @@
+{
+  "folders": [
+    { "name": "01  残差 RL 与采集", "path": "codes" },
+    { "name": "02  π0.5 推理与部署", "path": "pi05_deploy" },
+    { "name": "03  SFT 训练源码与配置", "path": "rm75_pi05_final_135000_20261215/files" }
+  ],
+  "settings": {
+    "explorer.excludeGitIgnore": true,
+    "git.openRepositoryInParentFolders": "always",
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/.venv*": true,
+      "**/.pytest_cache": true,
+      "work": true,
+      "runs": true,
+      "logs": true,
+      "reports": true,
+      "fixtures": true,
+      "model": true,
+      "tokenizer": true,
+      "results": true,
+      "environment": true,
+      "path_check": true,
+      "jog_capture": true
+    }
+  }
+}

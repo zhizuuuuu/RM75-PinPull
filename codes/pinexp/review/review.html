@@ -1,0 +1,215 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinExp · 台架回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#152d43;font:14px/1.55 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}header{background:#102940;color:#fff}header>div,main{max-width:1530px;margin:auto;padding:16px 2.5vw}
+header>div,.line,nav,.tags{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header b{font:700 19px system-ui;margin-right:12px}header b i{color:#5bddc1;font-style:normal}
+a{color:#116e70;text-decoration:none}header a{color:#9be5d4}
+.grow{flex:1}h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0}small,.sub{font-size:12px;color:#526c80}button,select,input{font:inherit;background:white;border:1px solid #cedae2;border-radius:7px;color:inherit;padding:7px 11px;max-width:100%}button,select{cursor:pointer}button:hover{background:#e1f4f1;border-color:#188179}button:disabled{opacity:.45;cursor:default}.ok,.ok:hover{background:#08786f;border-color:#08786f;color:#fff}.top{margin:4px 0 16px}.card{background:white;padding:15px 17px;border:1px solid #dae3e9;border-radius:12px;margin-bottom:12px}nav{gap:6px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#0f2233;border-radius:10px;overflow:hidden;margin-bottom:12px}figure{position:relative;margin:0;background:#0e2234;min-width:0;cursor:zoom-in}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}figcaption{position:absolute;top:9px;left:9px;padding:3px 10px;background:#102638e6;color:#fff;font-size:12px;border-radius:5px}figure em{position:absolute;bottom:6px;right:10px;background:#0c1e2dd9;color:#d4f4f1;font:12px monospace;padding:4px}figure:fullscreen{display:flex;align-items:center;cursor:zoom-out}figure:fullscreen video{max-height:100vh}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,26%);gap:12px}#slider{width:100%;margin:0;padding:0;cursor:pointer;accent-color:#0a8175}.tag{font-size:12px;display:inline-block;color:#12665d;background:#def3ef;border-radius:5px;padding:4px 8px}.warn{background:#fff1d6;color:#86530b}.time{font:bold 16px monospace;white-space:nowrap}canvas{width:100%;display:block;cursor:crosshair;touch-action:none}.plot{border-top:1px solid #e4eaef;padding:8px 0 4px;margin-top:8px}.round{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}aside label{display:block;margin:10px 0 3px;font-size:12px;color:#50667b}aside select,aside input{width:100%}aside button{font-size:13px}
+#marks{max-height:245px;overflow:auto;margin-top:8px}.mark{display:flex;gap:3px;margin-bottom:5px;align-items:stretch}.mark button:first-child{flex:1;text-align:left;word-break:break-all}.help{margin:10px 0;color:#526c80;font-size:12px}#step{font:13px monospace;white-space:pre-wrap}#notice{color:#92621d}#keys{font-size:12px}#keys span{white-space:nowrap}#strip{height:28px}#joint{font-size:12px;padding:4px}#session{font-size:13px}.ticks{display:flex;justify-content:space-between;color:#62798e;font:11px monospace;margin:0 4px}details{margin:10px 0}summary{cursor:pointer}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.card{padding:12px}.shots{gap:1px}nav button{font-size:12px;padding:6px 9px}.time{font-size:13px}figcaption,figure em{font-size:10px;left:2px;width:fit-content;top:2px;padding:2px}figure em{bottom:2px;top:auto}.top{gap:3px}.sub{font-size:11px}h1{font-size:19px}#id{overflow-wrap:anywhere}}
+</style></head><body>
+<header><div><b>Pin<i>Exp</i></b>台架回放 <span class="grow"></span><span id="scope"></span><a href="sessions.csv" download>会话表 ↓</a><a href="observations.csv" download>观测表 ↓</a></div></header>
+<main><section class="top line"><div class="grow"><h1 id="title"></h1><div class="sub" id="id"></div></div><select aria-label="选择会话" id="session"></select><span class="tag warn">非盲回看 · 仅限探索</span></section>
+<section class="shots"></section>
+<section class="card">
+<nav><button id="play" class="ok">▶ 播放</button><select id="rate" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select>
+<button id="prev">上一观测</button><button id="next">下一观测</button><select id="anchors" aria-label="跳至观测"></select>
+<span class="grow"></span><span class="time" id="clock"></span></nav>
+<canvas id="strip" aria-label="决策时刻和夹爪记录"></canvas>
+<input type="range" min="0" step=".001" id="slider" aria-label="回放进度">
+<div class="line sub"><span>蓝线为观测，橙点为夹爪命令。空格播放，左右键逐帧。点击画面可放大。</span><span class="grow"></span><span id="sync"></span></div></section>
+<div class="grid"><div>
+<section class="card"><div class="line"><h2 class="grow">末端六维力传感器</h2><span class="tag" id="density"></span><select id="zero" aria-label="选择力通道"><option value="8">zero_force</option><option value="2">force</option></select></div>
+<div class="line sub" id="forces"></div><div class="plot"><canvas id="force" aria-label="三个力通道"></canvas></div><div class="plot"><canvas id="torque" aria-label="三个力矩通道"></canvas></div>
+<div class="help">SDK 原始数值，按通道顺序显示。单位、坐标系及补偿效果待核实。散点之间没有力测量时不补值，不能根据力峰直接判定接触。</div></section>
+<section class="card"><div class="line"><h2 class="grow">关节目标与反馈</h2><select id="joint" aria-label="选择关节"></select></div><div id="keys" class="line"></div><canvas id="joints"></canvas>
+<div class="plot"><h2>夹爪</h2><div class="sub">蓝色为预测目标，橙色为返回命令值，绿色为位置反馈。命令与持有状态分开判断。</div><canvas id="grip"></canvas></div>
+<details><summary>当前观测的 50 步模型预测</summary><p class="sub" id="step"></p><canvas id="preview"></canvas><div class="sub">横轴为模型步序，纵轴为所选关节角度。深蓝为已匹配的模型步，浅灰为余下预测。曲线仅供回看。</div></details></section>
+</div><aside>
+<section class="card"><div class="line"><h2 class="grow">记下事件</h2><span id="marktime" class="tag"></span></div>
+<label for="kind">事件</label><select id="kind"><option>接近</option><option>闭合</option><option>疑似夹持</option><option>抬起</option><option>疑似滑脱</option><option>疑似脱离</option><option>疑似掉落</option><option>看不清</option><option>其他</option></select>
+<label for="relation">画面支持的关系</label><select id="relation"><option>未知</option><option>未持有 · 仍受约束</option><option>持有 · 仍受约束</option><option>持有 · 已脱离</option><option>未持有 · 已脱离</option></select>
+<label for="note">依据或疑问</label><input id="note" maxlength="300" placeholder="例如，腕部挡住了孔座">
+<button id="add" class="ok" style="margin:12px 0;width:100%">保存当前时刻</button>
+<div class="help">只保存为同源回看标记，不写入独立真值。切换电脑或浏览器前请导出备份。</div>
+<div id="notice" role="status"></div>
+<div class="line"><h2 id="count" class="grow">当前标记</h2><button id="csv">全部 CSV</button><button id="json">备份</button><button id="load">导入</button><input id="file" type="file" accept=".json" hidden></div>
+<div id="marks"></div></section>
+<section class="card"><h2>时间依据</h2><p class="help" id="evidence"></p><div class="sub">三路按各自采集时刻定位，只取游标前最近一帧。标记时间为主机单调时钟，不能按视频播放器的秒数直接对齐手机录像。</div></section>
+</aside></div></main>
+<script>
+const runs=/*DATA*/;
+'use strict';
+const $=id=>document.getElementById(id), text=(id,t)=>$(id).textContent=t, num=(n,d=3)=>Number(n).toFixed(d);
+const cameras=['left','hand','right'], names=['左侧','腕部','右侧'], colors=['#0d7e73','#436ed2','#c46a25'], grey='#acbac7';
+const player=cameras.map((v,i)=>{
+  const f=document.createElement('figure');
+  f.innerHTML='<video muted preload="auto" playsinline></video><figcaption>'+names[i]+'</figcaption><em>同步中</em>';
+  f.onclick=()=>document.fullscreenElement?document.exitFullscreen():f.requestFullscreen();
+  document.querySelector('.shots').append(f);return f.querySelector('video')
+});
+const target=t=>({'upper left':'左上','lower left':'左下','upper right':'右上','lower right':'右下'}[t.split('the ').pop().replace('.','')]||t);
+text('scope',runs.length+' 次运行 · '+runs.reduce((s,r)=>s+r.obs.length,0)+' 组观测');
+runs.forEach((r,i)=>$('session').add(new Option(String(i+1).padStart(2,'0')+' / '+target(r.target)+' · '+r.id.slice(-6)+' · '+r.obs.length+' 组',i)));
+for(let j=1;j<=7;j++)$('joint').add(new Option('关节 '+j,j));
+const key='pinexp.review.1:'+runs.map(r=>r.id).join('.');
+let R,t=0,playing=false,raf,t0,wall,anchor=0,marks=[],vframes=[],wanted=[];
+function index(a,x,get=v=>v){
+  let l=0,h=a.length;while(l<h){let m=(l+h)>>1;if(get(a[m])<=x+1e-8)l=m+1;else h=m}return l-1
+}
+function canvas(id,h){
+ const el=$(id),d=devicePixelRatio||1,w=el.clientWidth||400;
+ el.style.height=h+'px';
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const ctx=el.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ ctx.font='11px Consolas,monospace';return [ctx,w]
+}
+function line(c,x,y,X,Y,col,width=1){c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+function spot(c,x,y,col,r=3){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+const dots=(rows,col,color,style=0)=>({rows,col,color,style});
+function plot(id,series,unit,limit=R.duration,at=t){
+ const h=id==='joints'?165:124,[c,w]=canvas(id,h);
+ let lo=Infinity,hi=-Infinity;
+ for(const s of series)for(const r of s.rows){lo=Math.min(lo,r[s.col]);hi=Math.max(hi,r[s.col])}
+ if(!isFinite(lo)){c.fillText('没有匹配记录',12,30);return}
+ if(lo===hi){lo-=.1;hi+=.1}
+ const X=v=>55+(w-69)*v/limit,Y=v=>h-22-(h-39)*(v-lo)/(hi-lo);
+ for(let i=0;i<3;i++){let v=lo+(hi-lo)*i/2;line(c,55,Y(v),w-14,Y(v),'#dde6ed');c.fillStyle='#5d7487';c.fillText(num(v,2),3,Y(v)+3)}
+ for(let i=0;i<=4;i++){const v=limit*i/4;line(c,X(v),10,X(v),h-22,'#ecf0f4');c.fillStyle='#63798c';c.fillText(num(v,unit==='步'?0:1)+unit,X(v)-12,h-5)}
+ for(const s of series){
+  let prev=null;
+  for(const row of s.rows){const x=X(row[0]),y=Y(row[s.col]);
+   if(s.style>0&&prev&&row[0]-prev[0]<=s.style)line(c,X(prev[0]),Y(prev[s.col]),x,y,s.color,1.5);
+   if(!s.style||!prev||row[0]-prev[0]>s.style)spot(c,x,y,s.color,s.style?1.6:3);
+   prev=row;
+  }
+ }
+ if(at!==null){line(c,X(at),6,X(at),h-18,'#122d45',1.5);spot(c,X(at),6,'#122d45',3)}
+}
+function legend(id,labels){
+ $(id).replaceChildren();for(const [col,name] of labels){const e=document.createElement('span'),icon=document.createElement('i');
+ icon.className='round';icon.style.background=col;e.append(icon,name);$(id).append(e)}
+}
+function render(){
+ let [c,w]=canvas('strip',28),scale=v=>8+(w-16)*v/R.duration;
+ for(const o of R.obs)line(c,scale(o.t),7,scale(o.t),25,'#4874bd',2);
+ for(const a of R.commands)spot(c,scale(a[0]),17,colors[2],3);
+ for(const m of marks)if(m.run===R.id)spot(c,scale(m.second),5,colors[0],4);
+ line(c,scale(t),1,scale(t),27,'#122d45',2);
+ const p=R.dense.length?R.dense:R.points,g=R.dense.length?.05:0,z=+$('zero').value,j=+$('joint').value;
+ const last=p[index(p,t,row=>row[0])], age=last?t-last[0]:Infinity;
+ legend('forces',colors.map((col,i)=>[col,'轴 '+(i+1)+'　'+(last?num(last[z+i])+' / '+num(last[z+i+3]):'—')]));
+ plot('force',colors.map((col,i)=>dots(p,z+i,col,g)),'s');
+ plot('torque',colors.map((col,i)=>dots(p,z+i+3,col,g)),'s');
+ let patterns=[dots(R.steps,j,colors[1],.08),dots(R.steps,j+7,colors[0],.08)];
+ if(R.dispatch.length)patterns.push(dots(R.dispatch,j,colors[2],.05));
+ if(R.dense.length)patterns.push(dots(R.dense,13+j,colors[0],.05));
+ plot('joints',patterns,'s');
+ plot('grip',[dots(R.steps,15,colors[1],.08),dots(R.commands,1,colors[2]),dots(p,1,colors[0],g)],'s');
+ const b=R.obs[anchor];
+ text('step',b?'观测 '+b.i+' · 关节 '+j+' · 记录匹配 '+b.played+' / 50 步':'当前时刻尚未取得模型输入');
+ if(b&&$('preview').clientWidth){
+   const a=b.pred.map((row,i)=>[i+1,row[j-1]]);
+   plot('preview',[dots(a,1,grey,1),dots(a.slice(0,b.played),1,colors[1],1)],'步',50,null)
+ }else $('preview').getContext('2d').clearRect(0,0,$('preview').width,$('preview').height);
+ text('evidence','游标对应主机时间 '+num(R.origin+t,6)+' s。'+(b?'最近观测为第 '+b.i+' 号，三路与状态最大时差 '+num(b.skew,1)+' ms，推理请求往返 '+num(b.ms,1)+' ms。':'')+'力读数显示游标前最近样本'+(last?'，距今 '+num(age)+' s。':'，暂无数据。'));
+ text('density',(g?'连续反馈':'稀疏观测')+' · '+p.length+' 点'+(last?' · 前 '+num(age,2)+' s':''))
+}
+function syncOne(i){
+ const v=player[i],f=wanted[i],label=v.nextElementSibling.nextElementSibling;
+ if(f<0){v.style.opacity=0;label.textContent='无同步帧';return}
+ if(v.error){label.textContent='视频不可用';return}
+ if(!v.readyState||v.seeking){label.textContent='定位中';return}
+ if(vframes[i]!==f){
+    vframes[i]=f;v.style.opacity=1;label.textContent='定位中';
+    v.currentTime=(f+0.35)/30;return
+ }
+ label.textContent='#'+f+' · 前 '+Math.max(0,Math.round((t-R.times[i][f])*1000))+' ms'
+}
+player.forEach((v,i)=>{v.onloadeddata=v.onseeked=v.onerror=()=>syncOne(i)});
+function seek(s){
+ t=Math.max(0,Math.min(s,R.duration));$('slider').value=t;
+ anchor=index(R.obs,t,o=>o.t);$('anchors').value=anchor;
+ const ts=[];
+ player.forEach((v,i)=>{const a=R.times[i],k=index(a,t);wanted[i]=k<0||t-a[k]>.2?-1:k;if(wanted[i]>=0)ts.push(a[k]);syncOne(i)});
+ text('clock',num(t)+' / '+num(R.duration)+' s');text('marktime',num(t)+' s');
+ text('sync',ts.length===3?'三路采集差 '+Math.round((Math.max(...ts)-Math.min(...ts))*1000)+' ms':'部分视角无同步帧');
+ render()
+}
+function stop(){playing=false;cancelAnimationFrame(raf);text('play','▶ 播放')}
+function go(s){stop();seek(s)}
+function tick(now){if(!playing)return;seek(t0+(now-wall)/1000*+$('rate').value);if(t>=R.duration)stop();else raf=requestAnimationFrame(tick)}
+function toggle(){if(playing)return stop();if(t>=R.duration)seek(0);playing=true;wall=performance.now();t0=t;text('play','Ⅱ 暂停');raf=requestAnimationFrame(tick)}
+function choose(i){
+ R=runs[i];$('session').value=i;vframes=[-1,-1,-1];wanted=[-1,-1,-1];
+ player.forEach((v,i)=>{v.src='media/'+R.id+'/'+cameras[i]+'.webm';v.load()});
+ $('slider').max=R.duration;
+ $('anchors').replaceChildren(new Option('起始',-1));
+ R.obs.forEach((b,i)=>$('anchors').add(new Option('#'+b.i+' · '+num(b.t,2)+' s',i)));
+ text('title',target(R.target)+'销钉 · '+(R.episode||R.id.slice(-6)));
+ text('id',R.id+'　/　SFT '+R.model+'　/　'+R.steps.length+' 步匹配　/　'+R.commands.length+' 次夹爪命令');
+ legend('keys',[[colors[1],'模型目标'],[colors[0],'实测角度 °'],...(R.dispatch.length?[[colors[2],'SDK 返回目标']]:[])]);
+ $('note').value='';$('relation').selectedIndex=0;$('kind').selectedIndex=0;
+ go(R.obs[0].t);list()
+}
+$('play').onclick=toggle;$('rate').onchange=stop;
+$('session').onchange=e=>choose(+e.target.value);
+$('prev').onclick=()=>go(R.obs.filter(o=>o.t<t-.0001).pop()?.t||0);
+$('next').onclick=()=>go(R.obs.find(o=>o.t>t+.0001)?.t??R.duration);
+$('anchors').onchange=e=>go(R.obs[+e.target.value]?.t||0);
+$('slider').oninput=e=>go(+e.target.value);
+$('joint').onchange=$('zero').onchange=render;
+document.querySelector('details').ontoggle=render;
+for(const el of document.querySelectorAll('canvas:not(#preview)')){
+ function move(e){const k=el.id==='strip',pad=k?8:55;go((e.clientX-el.getBoundingClientRect().left-pad)/(el.clientWidth-(k?16:69))*R.duration)}
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);move(e)};el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))move(e)}
+}
+document.addEventListener('keydown',e=>{
+ if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key.startsWith('Arrow')){let a=R.times[1];if(e.key==='ArrowLeft')go(a[index(a,t-.00001)]||0);if(e.key==='ArrowRight')go(a[index(a,t)+1]??R.duration)}
+});
+window.onresize=render;
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify(marks));text('notice','已存入当前浏览器。请导出备份。')}
+ catch(e){text('notice','浏览器存储不可用，请立即导出。')}
+ list();render()
+}
+function list(){
+ const shown=marks.filter(a=>a.run===R.id).sort((a,b)=>a.second-b.second);
+ text('count','标记 '+shown.length+' / '+marks.length);$('marks').replaceChildren();
+ for(const m of shown){
+  const row=document.createElement('div'),open=document.createElement('button'),del=document.createElement('button');
+  row.className='mark';open.textContent=num(m.second)+' s　'+m.kind+' · '+m.relation+' '+m.note;
+  open.onclick=()=>go(m.second);del.textContent='移除';del.onclick=()=>{if(confirm('移除这一条标记？')){marks=marks.filter(x=>x!==m);persist()}};
+  row.append(open,del);$('marks').append(row)
+ }
+}
+function makeMark(run,s,kind,relation,note){
+ if(!run||!Number.isFinite(s)||s<0||s>run.duration||![...$('kind').options].some(o=>o.value===kind)||![...$('relation').options].some(o=>o.value===relation)||typeof note!=='string'||note.length>300)throw Error('无效标记');
+ const frames=run.times.map(a=>{let i=index(a,s);return i>=0&&s-a[i]<=.2?i:null});
+ return {run:run.id,second:s,monotonic_s:+num(run.origin+s,7),left:frames[0],hand:frames[1],right:frames[2],kind,relation,note,source:'same_source'}
+}
+$('add').onclick=()=>{stop();marks.push(makeMark(R,t,$('kind').value,$('relation').value,$('note').value));$('note').value='';persist()};
+function loadMarks(s){
+ const a=JSON.parse(s).map(m=>makeMark(runs.find(r=>r.id===m.run),m.second,m.kind,m.relation,m.note));
+ marks=Array.from(new Map(marks.concat(a).map(m=>[JSON.stringify(m),m])).values())
+}
+function save(ext,data){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download='review-'+Date.now()+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('json').onclick=()=>save('json',JSON.stringify(marks,null,2));
+$('csv').onclick=()=>{
+ if(!marks.length)return text('notice','请先添加标记。');
+ const esc=v=>{const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'};
+ save('csv','\uFEFF'+[Object.keys(marks[0]).join(','),...marks.map(m=>Object.values(m).map(esc).join(','))].join('\r\n'))
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{loadMarks(await e.target.files[0].text());persist()}catch{ text('notice','文件与当前记录不匹配，未导入。')}e.target.value=''};
+try{loadMarks(localStorage.getItem(key)||'[]')}catch{text('notice','无法读取本机标记，可从备份导入。')}
+choose(runs.reduce((best,r,i)=>r.obs.length>runs[best].obs.length?i:best,0));
+</script></body></html>

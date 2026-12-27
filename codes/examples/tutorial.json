@@ -1,0 +1,69 @@
+{
+  "schema": "pinexp-design-1",
+  "synthetic": true,
+  "study_id": "tutorial-test",
+  "experiments": [
+    "E3",
+    "E4",
+    "E5",
+    "E6",
+    "E7"
+  ],
+  "validated_skills": [
+    "pi05",
+    "advance",
+    "regrasp",
+    "check",
+    "wait"
+  ],
+  "min_quality": 0.7,
+  "success_probability": 0.95,
+  "seed": 1215,
+  "targets": [
+    "左上",
+    "左下",
+    "右上",
+    "右下"
+  ],
+  "sites": [
+    "S1"
+  ],
+  "contact_target": "左上",
+  "contact_site": "S1",
+  "fixed_arm": "A",
+  "include_align": false,
+  "batches": [
+    "tutorial-test-b1"
+  ],
+  "replication_batches": [
+    "tutorial-replicate-b1"
+  ],
+  "repeats": 1,
+  "deadline_s": 20,
+  "hold_s": 1,
+  "short_s": 4,
+  "long_s": 10,
+  "retry_limit": 2,
+  "max_age_s": 0.2,
+  "gain_threshold": 0,
+  "test_conditions": [
+    "normal_long",
+    "normal_short",
+    "masked_long",
+    "masked_short"
+  ],
+  "versions": {
+    "controller": "tutorial-controller",
+    "skills": "tutorial-skills",
+    "perception": "tutorial-perception",
+    "check": "tutorial-check",
+    "witness": "tutorial-witness"
+  },
+  "review_plan": "tutorial-analysis-version",
+  "development_batches": [
+    "tutorial"
+  ],
+  "development_episodes": [
+    "tutorial"
+  ]
+}

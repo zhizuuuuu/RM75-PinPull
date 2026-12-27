@@ -1,0 +1,31 @@
+{
+  "schema": "rm75_fast_continuation_v1",
+  "exp_name": "rm75_four_tasks_sft_b64_to135k_save27k_20261209",
+  "source": {
+    "exp_name": "rm75_four_tasks_sft_b32_20261128",
+    "step": 30000,
+    "manifest_sha256": "ad39c52bd7e23cba39191b3d8111e4f763c7bd9c74efea211e49783177a8995e",
+    "recipe_file_sha256": "e3de85e78512c3ff1149173f8c3aaafea32b7a19980c68d4eadac2194e4d81f2",
+    "recipe_signature": "8eeed618b1023fabbdeb9a7352f4218b5a486c0030c47bd1eb547b5ddfb5055d"
+  },
+  "num_train_steps": 135000,
+  "global_batch_size": 64,
+  "micro_batch_size": 8,
+  "validation_interval": 27000,
+  "validation_samples_per_episode": 3,
+  "validation_max_episodes_per_task": null,
+  "lr_schedule": {
+    "start_step": 30000,
+    "warmup_steps": 1000,
+    "initial_lr": 2.5e-06,
+    "peak_lr": 2.5e-05,
+    "decay_steps": 135000,
+    "decay_lr": 2.5e-06
+  },
+  "num_workers": 4,
+  "prefetch_factor": 2,
+  "gradient_checkpointing": false,
+  "compile_mode": "default",
+  "compile_threads": 2,
+  "checkpoint_retention": "latest"
+}

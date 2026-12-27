@@ -1,0 +1,16 @@
+{
+  "experiment": "E7",
+  "episode_id": "tutorial-E7",
+  "batch": "tutorial-replicate-b1",
+  "target": "左上",
+  "site": "S1",
+  "family": "forecast",
+  "condition": "masked_short",
+  "belief": [
+    0.5,
+    0.5,
+    0,
+    0
+  ],
+  "age_s": 0.05
+}

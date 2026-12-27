@@ -1,0 +1,96 @@
+--- a/client/execution.py
++++ b/client/execution.py
+@@ -168,7 +168,7 @@
+     """
+ 
+     def __init__(self, robot: Any, gripper_robot: Any, config: Mapping[str, Any],
+-                 log_callback: Callable[[dict], None] | None = None, *, command_trace=None,
++                 log_callback: Callable[[dict], None] | None = None, *, local, command_trace=None,
+                  retire_stopped_observation: bool = False, long_trace: bool = False,
+                  fresh_until_first_command: bool = False, synchronized_probe: bool = False,
+                  merge_one_count: bool = False) -> None:
+@@ -195,6 +195,10 @@
+         self._synchronized_probe = synchronized_probe
+         if type(merge_one_count) is not bool or (merge_one_count and not synchronized_probe):
+             raise ValueError('One-count merging requires confirmed synchronous feedback')
++        from pinexp.v3.field_controller import LocalChannel
++        if type(local) is not LocalChannel or not merge_one_count or command_trace is None:
++            raise ValueError("Expected synchronized and traced local candidate")
++        self.local = local
+         self._merge_one_count = merge_one_count
+         self._capture_rest = None
+         self._last_sync_return_s = None
+@@ -228,6 +232,8 @@
+         self._timing = (ControlTiming(tick_capacity=120_000, call_capacity=4096)
+                         if long_trace else ControlTiming())
+ 
++        self.local.bind(self)
++
+     def timing_report(self) -> dict[str, Any]:
+         """Snapshot diagnostics without device access or changing execution.
+ 
+@@ -379,6 +385,7 @@
+         even after its nonblocking SDK call returns.
+         """
+         self.check_health()
++        self.local.permit("capture")
+         acquired = False
+         try:
+             if self.config.stop_between_chunks:
+@@ -505,8 +512,9 @@
+             raise exc
+         try:
+             self.check_health()
+-            if on_endpoint is not None and (not self._synchronized_probe or not callable(on_endpoint)):
+-                raise ExecutionFault('Endpoint prediction needs the coordinated controller')
++            self.local.permit("refine")
++            if on_endpoint is not None:
++                raise ExecutionFault("Local candidate requires a fresh post-idle observation")
+             now = clock.monotonic()
+             received = float(response_received_at_s)
+             if not math.isfinite(received) or received > now or received < observation_snapshot.received_at_s:
+@@ -551,6 +559,11 @@
+                         self._handoff_anchor = self._observation = None
+                         return {'reobserve':str(exc), 'executed_steps':0}
+                     self._handoff_anchor = None
++                    prefix = prefix[:self.local.prepare(sync)]
++                    if not len(prefix):
++                        self._observation = self._observation_expires_s = None
++                        self._log('local_approach_retired', **self.local.cut)
++                        return {'executed_steps':0, 'approach_cut':self.local.cut.copy()}
+                     self._log('synchronized_plan', waypoint_ticks=sync.plan.waypoint_ticks.tolist(),
+                               nominal_duration_s=sync.plan.duration_s,
+                               gripper_steps=[g.index for g in sync.grip.commands])
+@@ -724,11 +737,13 @@
+                 self._timing.mark_tick(command_attempted=False, cancelled_before_call=True)
+                 return None
+             try:
++                self.local.before_joint(playback.coordinated, target, state)
+                 self.robot.command_joints(target)
+             finally:
+                 returned_s = clock.monotonic()
+                 self._timing.mark_tick(joint_call_returned_at_s=returned_s)
+             if self._synchronized_probe:
++                self.local.joint_returned(returned_s)
+                 self._last_sync_return_s = returned_s
+                 playback.coordinated.joint_returned(returned_s, state)
+             if self._command_trace is not None:
+@@ -894,7 +909,9 @@
+                                                  cancelled_before_call=True)
+                         return
+                     try:
++                        self.local.before_grip(target, mapped_target)
+                         result = self.gripper_robot.command_gripper(target)
++                        self.local.grip_returned(result, clock.monotonic())
+                     except BaseException as exc:
+                         self._timing.finish_call(call_id, error=exc)
+                         raise
+@@ -906,7 +923,7 @@
+                 finally:
+                     with self._condition:
+                         self._gripper_inflight = False
+-                        if confirmed and self._synchronized_probe:
++                        if confirmed and self._synchronized_probe and self.local.approach:
+                             self._playback.coordinated.acknowledged(result, clock.monotonic())
+                         self._condition.notify_all()
+         except BaseException as exc:

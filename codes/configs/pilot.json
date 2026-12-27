@@ -1,0 +1,54 @@
+{
+  "schema": "pinexp-design-1",
+  "synthetic": false,
+  "study_id": "TODO-pilot",
+  "experiments": [
+    "E1",
+    "E2"
+  ],
+  "validated_skills": [],
+  "min_quality": 0.7,
+  "success_probability": 0.95,
+  "seed": 1215,
+  "targets": [
+    "左上",
+    "左下",
+    "右上",
+    "右下"
+  ],
+  "sites": [
+    "S1"
+  ],
+  "contact_target": "左上",
+  "contact_site": "S1",
+  "fixed_arm": "A",
+  "include_align": false,
+  "batches": [
+    "TODO-pilot-b1"
+  ],
+  "replication_batches": [],
+  "repeats": 2,
+  "deadline_s": 20,
+  "hold_s": 1,
+  "short_s": 4,
+  "long_s": 10,
+  "retry_limit": 2,
+  "max_age_s": 0.2,
+  "gain_threshold": 0,
+  "test_conditions": [
+    "normal_long",
+    "normal_short",
+    "masked_long",
+    "masked_short"
+  ],
+  "versions": {
+    "controller": "TODO-controller",
+    "skills": "TODO-skills",
+    "perception": "TODO-perception",
+    "check": "TODO-check",
+    "witness": "TODO-witness"
+  },
+  "review_plan": "TODO-analysis-version",
+  "development_batches": [],
+  "development_episodes": []
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能摸底 · RM75 实验手册</title>
+<link rel="stylesheet" href="/field.css">
+<script defer src="/field.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap mast">
+    <div class="identity">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M4 15V5h10m12 0h10v10M4 25v10h10m12 0h10V25" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M20 9v22m-3-3h6m-9-14h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div><div class="kicker">RM75 <span>/</span> π0.5 SFT · 135K</div><h1>技能摸底手册</h1></div>
+    </div>
+    <nav aria-label="下载实验记录"><span class="badge" id="mode">正在连接</span><a href="/records.csv" download>导出 CSV</a><a href="/records.json" download>完整 JSON</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="statusline">
+    <p id="notice" role="status">仅登记人工观察，不连接机械臂或相机。</p>
+    <button class="quiet" id="refresh">刷新记录</button>
+  </div>
+  <section class="metrics" aria-label="统计概览" id="metrics"></section>
+  <div class="grid">
+    <section class="card primary">
+      <div class="heading"><h2 id="title">登记试次</h2><span class="section-id" id="step"></span></div>
+      <p class="sub" id="explain"></p>
+      <form id="record" autocomplete="off"></form>
+    </section>
+    <aside class="card">
+      <div class="heading"><h2>五项技能</h2><span class="section-id">本目录累计</span></div>
+      <div id="skills"></div>
+      <div class="aside-note"><h3>一个人也可以记录</h3>
+        <p>登记后复制编号，关联客户端采集目录。操作时只观察现场，结束后再填表。</p>
+        <p>主要看腕部录像，确认销钉是否完全脱离、夹爪是否持续拿住。左右相机辅助核对。本人复看属于自评。</p>
+        <p>整次抓拔预计 1 至 2 分钟，首批按实测记录，不按预估时间判超时。</p>
+      </div>
+      <div class="aside-note"><h3>本次记录如何解读</h3>
+        <p>每项展示无介入达标数与已执行数。无法确认的执行仍计入分母，未执行和待补结果单列。</p>
+        <p>主动检查看能否取得辨别证据，并记录检查是否改变夹持。单项技能达标无法代表整机自主拔销成功。</p>
+      </div>
+    </aside>
+  </div>
+  <section class="card journal">
+    <div class="heading"><h2>试次流水</h2><div class="filters">
+      <input id="filter" placeholder="查找编号、操作者或批次" aria-label="查找试次">
+      <select id="filter-skill" aria-label="筛选技能"><option value="">全部技能</option></select>
+    </div></div>
+    <div id="list"></div>
+    <p class="sub" id="rowCount"></p>
+  </section>
+  <footer>RM75 地面台架 · 试验准备与人工记录　/　时间为北京时间　/　仅用于摸底，正式实验请使用 PinExp 试次登记</footer>
+</main>
+<dialog id="details">
+  <div class="heading"><h2>试次详情</h2><button type="button" class="quiet" id="close">关闭</button></div>
+  <div id="history"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

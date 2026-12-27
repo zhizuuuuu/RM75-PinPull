@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pinexp"
+version = "0.1.0"
+description = "Ground-rig contact belief and verification experiments"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+research = ["numpy>=1.24", "Pillow>=10", "torch>=2.7"]
+pilot = ["av==17.1.0", "numpy>=1.24", "Pillow>=10"]
+
+[project.scripts]
+pinexp = "pinexp.cli:main"
+
+[tool.setuptools]
+packages = ["pinexp", "pinexp.simrl", "pinexp.mbrl", "pinexp.rl_bridge", "pinexp.v3", "pinexp.review", "pinexp.field", "pinexp.pilot"]
+
+[tool.setuptools.package-data]
+"pinexp.rl_bridge" = ["execution.patch"]
+"pinexp.v3" = ["execution_local.patch"]
+"pinexp.review" = ["*.html"]
+"pinexp.field" = ["*.html", "*.css", "*.js"]
+"pinexp.pilot" = ["*.html", "*.js", "*.css"]

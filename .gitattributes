@@ -1,0 +1,4 @@
+# The field checks compare file bytes across WSL and Windows.
+* text=auto eol=lf
+*.cmd -text
+*.patch -text

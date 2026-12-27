@@ -1,0 +1,8 @@
+numpy==2.2.6
+Pillow==11.3.0
+PyYAML==6.0.3
+msgpack==1.1.2
+websockets==16.0
+opencv-python==4.13.0.92
+pyrealsense2==2.58.1.10581
+robotic-arm==1.1.5

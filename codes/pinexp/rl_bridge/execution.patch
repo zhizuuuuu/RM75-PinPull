@@ -1,0 +1,61 @@
+--- a/client/execution.py
++++ b/client/execution.py
+@@ -168,7 +168,7 @@
+     """
+ 
+     def __init__(self, robot: Any, gripper_robot: Any, config: Mapping[str, Any],
+-                 log_callback: Callable[[dict], None] | None = None, *, command_trace=None,
++                 log_callback: Callable[[dict], None] | None = None, *, boundary, command_trace=None,
+                  retire_stopped_observation: bool = False, long_trace: bool = False,
+                  fresh_until_first_command: bool = False, synchronized_probe: bool = False,
+                  merge_one_count: bool = False) -> None:
+@@ -195,6 +195,10 @@
+         self._synchronized_probe = synchronized_probe
+         if type(merge_one_count) is not bool or (merge_one_count and not synchronized_probe):
+             raise ValueError('One-count merging requires confirmed synchronous feedback')
++        from pinexp.rl_bridge.boundary import Boundary
++        if not (type(boundary) is Boundary and merge_one_count and command_trace is not None):
++            raise ValueError("RL candidate requires synchronized attended SFT with command recording")
++        self.boundary = boundary
+         self._merge_one_count = merge_one_count
+         self._capture_rest = None
+         self._last_sync_return_s = None
+@@ -379,6 +383,8 @@
+         even after its nonblocking SDK call returns.
+         """
+         self.check_health()
++        if self.boundary.cut is not None:
++            raise ExecutionFault("Approach has been retired")
+         acquired = False
+         try:
+             if self.config.stop_between_chunks:
+@@ -505,6 +511,8 @@
+             raise exc
+         try:
+             self.check_health()
++            if self.boundary.cut is not None:
++                raise ExecutionFault("Approach has been retired")
+             if on_endpoint is not None and (not self._synchronized_probe or not callable(on_endpoint)):
+                 raise ExecutionFault('Endpoint prediction needs the coordinated controller')
+             now = clock.monotonic()
+@@ -551,6 +559,10 @@
+                         self._handoff_anchor = self._observation = None
+                         return {'reobserve':str(exc), 'executed_steps':0}
+                     self._handoff_anchor = None
++                    prefix = prefix[:self.boundary.limit(sync)]
++                    if self.boundary.cut is not None:
++                        on_endpoint = None
++                        self._log('approach_cut', **self.boundary.cut)
+                     self._log('synchronized_plan', waypoint_ticks=sync.plan.waypoint_ticks.tolist(),
+                               nominal_duration_s=sync.plan.duration_s,
+                               gripper_steps=[g.index for g in sync.grip.commands])
+@@ -576,7 +588,8 @@
+             self.check_health()
+             if playback.rejected:
+                 return {'reobserve':playback.rejected, 'executed_steps':0}
+-            return {"executed_steps": len(prefix), "duration_s": (playback.completed_s or clock.monotonic()) - playback.started_at_s,
++            self.boundary.completed(sync, playback.idle_report)
++            return {"approach_cut": self.boundary.cut, "executed_steps": len(prefix), "duration_s": (playback.completed_s or clock.monotonic()) - playback.started_at_s,
+                     **({"coordination": sync.summary()} if sync is not None else {}),
+                     **({"idle_report": playback.idle_report} if playback.idle_report is not None else {}),
+                     "stop_between_chunks": self.config.stop_between_chunks,

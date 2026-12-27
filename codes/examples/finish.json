@@ -1,0 +1,12 @@
+{
+  "duration": 3.5,
+  "trace_complete": true,
+  "assisted": false,
+  "stopped": false,
+  "observed_action": "other",
+  "branch": "none",
+  "checked": false,
+  "retries": 0,
+  "trace_ref": "synthetic-1",
+  "first_failure": "none"
+}

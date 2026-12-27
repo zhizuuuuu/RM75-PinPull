@@ -1,0 +1,11 @@
+{
+  "reviewer": "synthetic",
+  "witness_ref": "example-1",
+  "verdict": "held",
+  "actual_target": "左上",
+  "wrong_target": false,
+  "dropped": false,
+  "note": "synthetic only",
+  "detached_held_since_s": 2.0,
+  "held_until_s": 3.0
+}

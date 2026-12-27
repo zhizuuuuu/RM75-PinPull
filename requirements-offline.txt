@@ -1,0 +1,5 @@
+# CPython 3.10 on x86_64 Linux / WSL. CPU PyTorch is installed separately.
+-r pi05_deploy/requirements-test.txt
+av==17.1.0
+opencv-python-headless==4.13.0.92
+pyarrow==25.0.1
