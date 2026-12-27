@@ -1,5 +1,4 @@
-# This checkout also holds the local experiment archive. Only the active
-# code trees and the current SFT source snapshot are part of the repository.
+# Keep the local experiment archive out of the published code and method files.
 /*
 !/.gitignore
 !/.gitattributes
@@ -16,6 +15,11 @@
 !/codes/
 !/pi05_deploy/
 !/rm75_pi05_final_135000_20261215/
+!/方法路线/
+/方法路线/*
+!/方法路线/接触关系信念_方法详解_v3.html
+!/方法路线/接触关系信念_真机执行流程_v3.svg
+!/方法路线/接触关系信念_数据训练流程_v3.svg
 
 /.github/*
 !/.github/README.md
@@ -28,6 +32,7 @@
 !/codes/examples/
 !/codes/tests/
 !/codes/pendant_capture/
+!/codes/front_capture/
 !/codes/rgbd_capture/
 !/codes/teleop_capture/
 !/codes/jog_capture_v2/

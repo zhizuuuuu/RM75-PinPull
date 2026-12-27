@@ -1,6 +1,11 @@
 # RM75 拔销研究
 
-**新加入项目，请先跑一次离线演练，再读 [项目交接与下一项开发任务](../HANDOFF.md)。** 当前要打通的是自主靠近、对准、首抓与真实动作记录。已有合成数据上的训练与交接演练，尚未完成真机 RL 训练。
+**新加入项目，请先跑一次离线演练，再读 [项目交接与下一项开发任务](../HANDOFF.md)。** 当前先做[人工辅助首抓采集](../codes/front_capture/README.md)，由本人看腕图选择何时接手。已有合成数据上的训练与交接演练，尚未完成真机 RL 训练。
+
+## 方法与采集
+
+- **[方法详解 v3](../方法路线/接触关系信念_方法详解_v3.html)** · [真机执行流程](../方法路线/接触关系信念_真机执行流程_v3.svg) · [数据训练流程](../方法路线/接触关系信念_数据训练流程_v3.svg)。下载仓库后，用浏览器打开 HTML 即可查看交互图和内嵌照片。页面中指向实验原件、项目记忆及旧版文档的链接仅在实验机上可用。
+- **[人工辅助首抓采集](../codes/front_capture/README.md)** 可先离线演练。本人看腕图决定何时接手，逐步选择修正动作。首次抓取后结束。现场运动仍待验收。
 
 ## 从空电脑开始
 
@@ -20,7 +25,7 @@ bash tools/setup_offline.sh
 
 | 检查项 | 这版的预期结果 |
 | --- | --- |
-| 离线测试 | 4 组共 274 项，273 项通过。1 项依赖实验机旧回放样例，会自动跳过 |
+| 离线测试 | 5 组共 324 项，含 50 项人工辅助采集测试。缺少旧回放样例或可选依赖的项目会标为跳过 |
 | 第一次拟合与更新 | `pilot.total_steps` 为 3，`update.total_steps` 为 6，单位是合成转移 |
 | 中断处理 | `excluded.submitted` 为 7，`excluded.accepted` 为 0 |
 | 闭爪后交接 | `posterior` 包含一次模拟的 `advance` |
@@ -44,6 +49,7 @@ python tools/demo_rl.py --replay .local/demo1
 | --- | --- |
 | 近区对准、局部动作与训练 | [前段策略](../codes/pinexp/v3/front.py)、[训练入口](../codes/pinexp/v3/__main__.py)、[运行流程](../codes/pinexp/v3/flow.py) |
 | 真实动作记录与闭爪交接 | [动作记录](../codes/pinexp/rl_bridge/)、[控制交接](../codes/pinexp/v3/field_handoff.py)、[接触后决策](../codes/pinexp/v3/contact.py) |
+| 第一阶段人工辅助首抓 | [入口和使用说明](../codes/front_capture/README.md)、[交接与手动选择](../codes/front_capture/controller.py)、[试次回读](../codes/front_capture/review.py) |
 | 示教器同步采集 | [示教器界面](../codes/pendant_capture/observer.py)、[腕部深度与三路彩色采集](../codes/rgbd_capture/)、[遥操作反馈](../codes/teleop_capture/) |
 | SFT 预检和推理 | [客户端](../pi05_deploy/run_client.py)、[推理服务](../pi05_deploy/cloud/serve_pi05.py) |
 | 13.5 万步训练源码快照 | [RM75 训练](../rm75_pi05_final_135000_20261215/files/code/rm75/)、[OpenPI](../rm75_pi05_final_135000_20261215/files/code/openpi/)、[训练配置](../rm75_pi05_final_135000_20261215/files/config/) |

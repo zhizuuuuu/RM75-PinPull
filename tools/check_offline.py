@@ -22,6 +22,9 @@ GROUPS = (
         rgbd_capture.test_capture rgbd_capture.test_store rgbd_capture.test_sync
         rgbd_capture.test_wrist pendant_capture.test_marked_feedback
         pendant_capture.test_marked_rig"""),
+    ("codes", """
+        front_capture.test_kinematics front_capture.test_controller front_capture.test_simulation
+        front_capture.test_recorder front_capture.test_field front_capture.test_ui"""),
     ("pi05_deploy", """
         tests.test_protocol tests.test_windows_camera_identity tests.test_cloud
         tests.test_raw_upload tests.test_joint_alignment tests.test_joint_feedback
@@ -35,7 +38,7 @@ def prepare(dst: Path) -> None:
     # Whitelist source directories, including on machines with a full field archive.
     dirs = (
         "codes/tests", "codes/pinexp", "codes/jog_capture_v2", "codes/teleop_capture",
-        "codes/pendant_capture", "codes/rgbd_capture", "pi05_deploy/client",
+        "codes/pendant_capture", "codes/front_capture", "codes/rgbd_capture", "pi05_deploy/client",
         "pi05_deploy/cloud", "pi05_deploy/scripts", "pi05_deploy/tests",
         "pi05_deploy/shared",
     )
@@ -52,6 +55,8 @@ def prepare(dst: Path) -> None:
         if name.endswith(".example"):
             if any(json.loads(src.read_bytes())["confirmations"].values()):
                 raise ValueError("示例配置含现场确认，已停止离线检查")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
             dest = dest.with_suffix("")
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dest)

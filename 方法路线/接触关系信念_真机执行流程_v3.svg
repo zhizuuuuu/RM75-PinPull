@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" width="1200" height="650" role="img" aria-labelledby="run-t run-d" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<title id="run-t">腕部深度辅助对准</title><desc id="run-d">接近左上销钉。近处再看再选。确认实际收拢。夹住了吗，还在孔里吗。比较限时收益。核验指定销钉。环孔深度可能来自背景。首次夹空与补抓成功分开记录，重抓沿用剩余时间。</desc>
+<defs><marker id="run-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#425f73"/></marker></defs>
+<rect width="1200" height="650" fill="#f5f8fa"/>
+<text x="32" y="47" fill="#112e45" font-size="28" font-weight="700">腕部深度辅助对准</text>
+<text x="900" y="45" fill="#425f73" font-size="18" font-weight="600">RM75    /    V3    /    执行设计</text>
+<rect x="32" y="79" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="53" y="99" width="32" height="26" rx="6" fill="#112e45"/>
+<text x="59" y="118" fill="white" font-size="16" font-weight="700">01</text>
+<text x="97" y="118" fill="#112e45" font-size="17" font-weight="700">冻结 VLA</text>
+<text x="53" y="160" fill="#112e45" font-size="23" font-weight="700">接近左上销钉</text>
+<text x="53" y="195" fill="#425f73" font-size="17" font-weight="400">冻结 π0.5，只用原输入</text>
+<text x="53" y="225" fill="#425f73" font-size="17" font-weight="400">三路彩色图、状态与任务提示</text>
+<text x="53" y="255" fill="#425f73" font-size="17" font-weight="400">保留原动作块及参考时刻</text>
+<rect x="424" y="79" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="445" y="99" width="32" height="26" rx="6" fill="#235bbe"/>
+<text x="451" y="118" fill="white" font-size="16" font-weight="700">02</text>
+<text x="489" y="118" fill="#235bbe" font-size="17" font-weight="700">近区残差 RL</text>
+<text x="445" y="160" fill="#112e45" font-size="23" font-weight="700">近处再看再选</text>
+<text x="445" y="195" fill="#425f73" font-size="17" font-weight="400">三视图结合腕部深度与有效覆盖</text>
+<text x="445" y="225" fill="#425f73" font-size="17" font-weight="400">对照参考短段和实测关节</text>
+<text x="445" y="255" fill="#425f73" font-size="17" font-weight="400">选观察、有限关节微调或闭爪</text>
+<rect x="816" y="79" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="837" y="99" width="32" height="26" rx="6" fill="#995018"/>
+<text x="843" y="118" fill="white" font-size="16" font-weight="700">03</text>
+<text x="881" y="118" fill="#995018" font-size="17" font-weight="700">闭爪与控制交接</text>
+<text x="837" y="160" fill="#112e45" font-size="23" font-weight="700">确认实际收拢</text>
+<text x="837" y="195" fill="#425f73" font-size="17" font-weight="400">停用旧动作尾段，核对闭爪反馈</text>
+<text x="837" y="225" fill="#425f73" font-size="17" font-weight="400">确认无在途指令且控制权唯一</text>
+<text x="837" y="255" fill="#425f73" font-size="17" font-weight="400">记录交接时刻与剩余时间</text>
+<rect x="32" y="339" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="53" y="359" width="32" height="26" rx="6" fill="#112e45"/>
+<text x="59" y="378" fill="white" font-size="16" font-weight="700">06</text>
+<text x="97" y="378" fill="#112e45" font-size="17" font-weight="700">结局核验</text>
+<text x="53" y="420" fill="#112e45" font-size="23" font-weight="700">核验指定销钉</text>
+<text x="53" y="455" fill="#425f73" font-size="17" font-weight="400">核对完全离孔与持续持有时长</text>
+<text x="53" y="485" fill="#425f73" font-size="17" font-weight="400">记录滑脱、掉落、超时和接管</text>
+<text x="53" y="515" fill="#425f73" font-size="17" font-weight="400">单列未触发后段的整段结果</text>
+<rect x="424" y="339" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="445" y="359" width="32" height="26" rx="6" fill="#006d62"/>
+<text x="451" y="378" fill="white" font-size="16" font-weight="700">05</text>
+<text x="489" y="378" fill="#006d62" font-size="17" font-weight="700">接触后模型式 RL</text>
+<text x="445" y="420" fill="#112e45" font-size="23" font-weight="700">比较限时收益</text>
+<text x="445" y="455" fill="#425f73" font-size="17" font-weight="400">在已验收技能中选继续拔或重抓</text>
+<text x="445" y="485" fill="#425f73" font-size="17" font-weight="400">也可检查一次，再按反馈选择</text>
+<text x="445" y="515" fill="#425f73" font-size="17" font-weight="400">重抓复用前段，沿用剩余时间</text>
+<rect x="816" y="339" width="352" height="202" rx="14" fill="white" stroke="#b9cdda" stroke-width="1.5"/>
+<rect x="837" y="359" width="32" height="26" rx="6" fill="#006d62"/>
+<text x="843" y="378" fill="white" font-size="16" font-weight="700">04</text>
+<text x="881" y="378" fill="#006d62" font-size="17" font-weight="700">接触关系信念</text>
+<text x="837" y="420" fill="#112e45" font-size="23" font-weight="700">夹住了吗，还在孔里吗</text>
+<text x="837" y="455" fill="#425f73" font-size="17" font-weight="400">结合图像、开度和力历史判断夹持</text>
+<text x="837" y="485" fill="#425f73" font-size="17" font-weight="400">有独立孔内证据才进入后段规划</text>
+<text x="837" y="515" fill="#425f73" font-size="17" font-weight="400">已离孔转核验，证据不足则求助</text>
+<path d="M385 180h35" fill="none" stroke="#425f73" stroke-width="2" marker-end="url(#run-arrow)"/>
+<path d="M777 180h35" fill="none" stroke="#425f73" stroke-width="2" marker-end="url(#run-arrow)"/>
+<path d="M992 282v52" fill="none" stroke="#425f73" stroke-width="2" marker-end="url(#run-arrow)"/>
+<path d="M815 440h-35" fill="none" stroke="#425f73" stroke-width="2" marker-end="url(#run-arrow)"/>
+<path d="M423 440h-35" fill="none" stroke="#425f73" stroke-width="2" marker-end="url(#run-arrow)"/>
+<text x="32" y="317" fill="#425f73" font-size="16" font-weight="400">腕部深度仅辅助近区策略。</text>
+<rect x="32" y="566" width="1136" height="59" rx="10" fill="#e3f0ef"/>
+<text x="55" y="602" fill="#006d62" font-size="19" font-weight="600">环孔深度可能来自背景。首次夹空与补抓成功分开记录，重抓沿用剩余时间。</text>
+</svg>
